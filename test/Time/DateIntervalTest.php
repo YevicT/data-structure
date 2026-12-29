@@ -41,212 +41,95 @@ final class DateIntervalTest extends \PHPUnit\Framework\TestCase
         $this->assertIsObject($this->fixture->duration);
         $this->assertInstanceOf(Duration::class, $this->fixture->duration);
         $this->assertEquals(new Duration(
-            strtotime('1970-01-01 23:59:59') - strtotime('1954-06-07 00:00:00')
-        ), $this->fixture->duration);
+            strtotime('1970-01-01 00:00:00') - strtotime('1954-06-07 00:00:00')
+        ), DateInterval::make(
+            '1954-06-07',
+            '1970-01-01 23:59:59'
+        )->duration);
     }
 
     public function testIsBefore(): void
     {
         // Before
-        $result = $this->fixture->isBefore('1954-06-06');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutFrom->isBefore('1954-06-06');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutEnd->isBefore('1954-06-06');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
+        $this->assertFalse($this->fixture->isBefore('1954-06-06'));
+        $this->assertFalse($this->fixtureWithoutFrom->isBefore('1954-06-06'));
+        $this->assertFalse($this->fixtureWithoutEnd->isBefore('1954-06-06'));
 
         // During start
-        $result = $this->fixture->isBefore('1954-06-07');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutFrom->isBefore('1954-06-07');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutEnd->isBefore('1954-06-07');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
+        $this->assertFalse($this->fixture->isBefore('1954-06-07'));
+        $this->assertFalse($this->fixtureWithoutFrom->isBefore('1954-06-07'));
+        $this->assertFalse($this->fixtureWithoutEnd->isBefore('1954-06-07'));
 
         // During
-        $result = $this->fixture->isBefore('1960-02-23');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutFrom->isBefore('1960-02-23');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutEnd->isBefore('1960-02-23');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
+        $this->assertFalse($this->fixture->isBefore('1960-02-23'));
+        $this->assertFalse($this->fixtureWithoutFrom->isBefore('1960-02-23'));
+        $this->assertTrue($this->fixtureWithoutEnd->isBefore('1960-02-23'));
 
         // During end
-        $result = $this->fixture->isBefore('1970-01-01');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutFrom->isBefore('1970-01-01');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutEnd->isBefore('1970-01-01');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
+        $this->assertFalse($this->fixture->isBefore('1970-01-01'));
+        $this->assertFalse($this->fixtureWithoutFrom->isBefore('1970-01-01'));
+        $this->assertTrue($this->fixtureWithoutEnd->isBefore('1970-01-01'));
 
         // After
-        $result = $this->fixture->isBefore('1970-01-03');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
-
-        $result = $this->fixtureWithoutFrom->isBefore('1970-01-03');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
-
-        $result = $this->fixtureWithoutEnd->isBefore('1970-01-03');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
+        $this->assertTrue($this->fixture->isBefore('1970-01-03'));
+        $this->assertTrue($this->fixtureWithoutFrom->isBefore('1970-01-03'));
+        $this->assertTrue($this->fixtureWithoutEnd->isBefore('1970-01-03'));
     }
 
     public function testIsDuring(): void
     {
         // Before
-        $result = $this->fixture->isDuring('1954-06-06');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutFrom->isDuring('1954-06-06');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
-
-        $result = $this->fixtureWithoutEnd->isDuring('1954-06-06');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
+        $this->assertFalse($this->fixture->isDuring('1954-06-06'));
+        $this->assertTrue($this->fixtureWithoutFrom->isDuring('1954-06-06'));
+        $this->assertFalse($this->fixtureWithoutEnd->isDuring('1954-06-06'));
 
         // During start
-        $result = $this->fixture->isDuring('1954-06-07');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
-
-        $result = $this->fixtureWithoutFrom->isDuring('1954-06-07');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
-
-        $result = $this->fixtureWithoutEnd->isDuring('1954-06-07');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
+        $this->assertTrue($this->fixture->isDuring('1954-06-07'));
+        $this->assertTrue($this->fixtureWithoutFrom->isDuring('1954-06-07'));
+        $this->assertTrue($this->fixtureWithoutEnd->isDuring('1954-06-07'));
 
         // During
-        $result = $this->fixture->isDuring('1960-02-23');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
-
-        $result = $this->fixtureWithoutFrom->isDuring('1960-02-23');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
-
-        $result = $this->fixtureWithoutEnd->isDuring('1960-02-23');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
+        $this->assertTrue($this->fixture->isDuring('1960-02-23'));
+        $this->assertTrue($this->fixtureWithoutFrom->isDuring('1960-02-23'));
+        $this->assertTrue($this->fixtureWithoutEnd->isDuring('1960-02-23'));
 
         // During end
-        $result = $this->fixture->isDuring('1970-01-01');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
-
-        $result = $this->fixtureWithoutFrom->isDuring('1970-01-01');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
-
-        $result = $this->fixtureWithoutEnd->isDuring('1970-01-01');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
+        $this->assertTrue($this->fixture->isDuring('1970-01-01'));
+        $this->assertTrue($this->fixtureWithoutFrom->isDuring('1970-01-01'));
+        $this->assertTrue($this->fixtureWithoutEnd->isDuring('1970-01-01'));
 
         // After
-        $result = $this->fixture->isDuring('1970-01-03');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutFrom->isDuring('1970-01-03');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutEnd->isDuring('1970-01-03');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
+        $this->assertFalse($this->fixture->isDuring('1970-01-03'));
+        $this->assertFalse($this->fixtureWithoutFrom->isDuring('1970-01-03'));
+        $this->assertTrue($this->fixtureWithoutEnd->isDuring('1970-01-03'));
     }
 
     public function testIsAfter(): void
     {
         // Before
-        $result = $this->fixture->isAfter('1954-06-06');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
-
-        $result = $this->fixtureWithoutFrom->isAfter('1954-06-06');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
-
-        $result = $this->fixtureWithoutEnd->isAfter('1954-06-06');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
+        $this->assertTrue($this->fixture->isAfter('1954-06-06'));
+        $this->assertTrue($this->fixtureWithoutFrom->isAfter('1954-06-06'));
+        $this->assertTrue($this->fixtureWithoutEnd->isAfter('1954-06-06'));
 
         // During start
-        $result = $this->fixture->isAfter('1954-06-07');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutFrom->isAfter('1954-06-07');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
-
-        $result = $this->fixtureWithoutEnd->isAfter('1954-06-07');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
+        $this->assertFalse($this->fixture->isAfter('1954-06-07'));
+        $this->assertTrue($this->fixtureWithoutFrom->isAfter('1954-06-07'));
+        $this->assertFalse($this->fixtureWithoutEnd->isAfter('1954-06-07'));
 
         // During
-        $result = $this->fixture->isAfter('1960-02-23');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutFrom->isAfter('1960-02-23');
-        $this->assertIsBool($result);
-        $this->assertEquals(true, $result);
-
-        $result = $this->fixtureWithoutEnd->isAfter('1960-02-23');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
+        $this->assertFalse($this->fixture->isAfter('1960-02-23'));
+        $this->assertTrue($this->fixtureWithoutFrom->isAfter('1960-02-23'));
+        $this->assertFalse($this->fixtureWithoutEnd->isAfter('1960-02-23'));
 
         // During end
-        $result = $this->fixture->isAfter('1970-01-01');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutFrom->isAfter('1970-01-01');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutEnd->isAfter('1970-01-01');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
+        $this->assertFalse($this->fixture->isAfter('1970-01-01'));
+        $this->assertFalse($this->fixtureWithoutFrom->isAfter('1970-01-01'));
+        $this->assertFalse($this->fixtureWithoutEnd->isAfter('1970-01-01'));
 
         // After
-        $result = $this->fixture->isAfter('1970-01-03');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutFrom->isAfter('1970-01-03');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
-
-        $result = $this->fixtureWithoutEnd->isAfter('1970-01-03');
-        $this->assertIsBool($result);
-        $this->assertEquals(false, $result);
+        $this->assertFalse($this->fixture->isAfter('1970-01-03'));
+        $this->assertFalse($this->fixtureWithoutFrom->isAfter('1970-01-03'));
+        $this->assertFalse($this->fixtureWithoutEnd->isAfter('1970-01-03'));
     }
 
     public function testNotCompliant(): void

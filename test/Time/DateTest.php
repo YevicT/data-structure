@@ -25,6 +25,8 @@ final class DateTest extends \PHPUnit\Framework\TestCase
 
         $this->assertIsInt($this->fixture->time);
         $this->assertEquals(-491356800, $this->fixture->time);
+
+        $this->assertInstanceOf(\DateTimeImmutable::class, $this->fixture);
     }
 
     public function testBuild(): void
@@ -32,6 +34,28 @@ final class DateTest extends \PHPUnit\Framework\TestCase
         $date = new Date('now');
 
         $this->assertIsObject($date);
+
+        $expectedDate = (new \DateTimeImmutable('2028-12-31'))->getTimestamp();
+
+        $dates = [
+            [$expectedDate, $expectedDate],
+            ['2028-12-31', $expectedDate],
+            ['2028-12-31 13:14:15', $expectedDate],
+            ['2028/12/31', $expectedDate],
+            ['31-12-2028', $expectedDate],
+            ['31.12.2028', $expectedDate],
+            ['2028/12/31 13:14:15', $expectedDate],
+            ['31-12-2028', $expectedDate],
+            ['31 Dec 2028', $expectedDate],
+            ['31 December 2028', $expectedDate],
+            [' December 31, 2028 ', $expectedDate],
+            ['2028/12/31 13:14', $expectedDate],
+        ];
+
+        foreach ($dates as [$dateString, $expectedTime]) {
+            $parsedDateTime = new Date($dateString);
+            $this->assertSame($expectedTime, $parsedDateTime->time, (string) $dateString);
+        }
     }
 
     public function testBuildFromTime(): void
@@ -81,6 +105,11 @@ final class DateTest extends \PHPUnit\Framework\TestCase
         $this->assertIsBool($result);
         $this->assertEquals(true, $result);
 
+        // Current
+        $result = $this->fixture->isCurrent('1954-06-07 10:00:00');
+        $this->assertIsBool($result);
+        $this->assertEquals(true, $result);
+
         // After
         $result = $this->fixture->isCurrent('1954-06-06');
         $this->assertIsBool($result);
@@ -101,6 +130,52 @@ final class DateTest extends \PHPUnit\Framework\TestCase
 
         // After
         $result = $this->fixture->isAfter('1954-06-06');
+        $this->assertIsBool($result);
+        $this->assertEquals(true, $result);
+    }
+
+    public function testIsBeforeNotStrict(): void
+    {
+        // Before
+        $result = $this->fixture->isBefore('1954-06-08', strict: false);
+        $this->assertIsBool($result);
+        $this->assertEquals(true, $result);
+
+        // Current
+        $result = $this->fixture->isBefore('1954-06-07', strict: false);
+        $this->assertIsBool($result);
+        $this->assertEquals(true, $result);
+
+        // Current
+        $result = $this->fixture->isBefore('1954-06-07 10:00:00', strict: false);
+        $this->assertIsBool($result);
+        $this->assertEquals(true, $result);
+
+        // After
+        $result = $this->fixture->isBefore('1954-06-06', strict: false);
+        $this->assertIsBool($result);
+        $this->assertEquals(false, $result);
+    }
+
+    public function testIsAfterNotStrict(): void
+    {
+        // Before
+        $result = $this->fixture->isAfter('1954-06-08', strict: false);
+        $this->assertIsBool($result);
+        $this->assertEquals(false, $result);
+
+        // Current
+        $result = $this->fixture->isAfter('1954-06-07', strict: false);
+        $this->assertIsBool($result);
+        $this->assertEquals(true, $result);
+
+        // Current
+        $result = $this->fixture->isAfter('1954-06-07 10:00:00', strict: false);
+        $this->assertIsBool($result);
+        $this->assertEquals(true, $result);
+
+        // After
+        $result = $this->fixture->isAfter('1954-06-06', strict: false);
         $this->assertIsBool($result);
         $this->assertEquals(true, $result);
     }
